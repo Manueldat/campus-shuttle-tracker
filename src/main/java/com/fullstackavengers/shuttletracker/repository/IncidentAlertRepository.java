@@ -16,4 +16,10 @@ public interface IncidentAlertRepository extends JpaRepository<IncidentAlert, Lo
     boolean existsByRouteRouteIdAndActiveTrueAndIncidentTypeIn(Long routeId, Collection<IncidentType> types);
 
     List<IncidentAlert> findAllByOrderByCreatedAtDesc();
+
+    boolean existsByReportedByUserId(Long userId);
+
+    List<IncidentAlert> findByRouteRouteId(Long routeId);
+
+    List<IncidentAlert> findByBusBusId(Long busId);
 }

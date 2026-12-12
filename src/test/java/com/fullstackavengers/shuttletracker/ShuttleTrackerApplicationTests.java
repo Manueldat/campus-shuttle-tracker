@@ -132,10 +132,22 @@ class ShuttleTrackerApplicationTests {
         );
         incidentAlertRepository.save(notice);
         assertThat(incidentAlertRepository.findByActiveTrueOrderByCreatedAtDesc()).hasSize(1);
+        assertThat(incidentAlertRepository.existsByReportedByUserId(admin.getUserId())).isTrue();
+        assertThat(incidentAlertRepository.findByRouteRouteId(routeA.getRouteId())).isEmpty();
+
+        User driver1 = userRepository.findByUsername("driver1").orElseThrow();
+        Long bus01Id = shuttleBusRepository.findByBusCode("BUS-01").orElseThrow().getBusId();
+        assertThat(incidentAlertRepository.findByBusBusId(bus01Id)).isEmpty();
+        assertThat(shiftRepository.existsByRouteRouteIdAndStatus(routeA.getRouteId(), ShiftStatus.ACTIVE)).isTrue();
+        assertThat(shiftRepository.existsByRouteRouteId(routeA.getRouteId())).isTrue();
+        assertThat(shiftRepository.existsByBusBusId(bus01Id)).isTrue();
+        assertThat(shiftRepository.existsByDriverUserId(driver1.getUserId())).isTrue();
 
         BusStop firstStop = stops.get(0).getStop();
         stopLookupLogRepository.save(new StopLookupLog(firstStop, LocalDateTime.now()));
         assertThat(stopLookupLogRepository.countByStopStopId(firstStop.getStopId())).isEqualTo(1);
+        stopLookupLogRepository.deleteByStopStopId(firstStop.getStopId());
+        assertThat(stopLookupLogRepository.countByStopStopId(firstStop.getStopId())).isZero();
     }
 
     @Test

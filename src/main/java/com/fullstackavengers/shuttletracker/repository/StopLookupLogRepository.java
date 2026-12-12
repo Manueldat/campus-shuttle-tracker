@@ -10,4 +10,6 @@ public interface StopLookupLogRepository extends JpaRepository<StopLookupLog, Lo
     long countByStopStopId(Long stopId);
 
     List<StopLookupLog> findByStopStopIdOrderByLookupTimestampDesc(Long stopId);
+
+    void deleteByStopStopId(Long stopId);
 }

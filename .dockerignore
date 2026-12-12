@@ -1,0 +1,9 @@
+.git
+.gitignore
+.vscode
+.env
+.env.local
+target
+Database
+README.md
+PROJECT_SPEC.md
