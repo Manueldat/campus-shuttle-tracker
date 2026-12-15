@@ -555,10 +555,13 @@
 
         dom.detailStopTitle.textContent = stop.stopName;
         const isFav = state.favorites.includes(stop.stopId);
+        const pinLabel = isFav ? 'Bỏ ghim yêu thích' : 'Ghim trạm yêu thích';
         dom.detailPinBtn.innerHTML = `<i class="bi ${isFav ? 'bi-star-fill' : 'bi-star'}"></i>`;
         dom.detailPinBtn.className = isFav
             ? 'btn btn-warning btn-sm py-0 px-2'
             : 'btn btn-outline-warning btn-sm py-0 px-2';
+        dom.detailPinBtn.title = pinLabel;
+        dom.detailPinBtn.setAttribute('aria-label', pinLabel);
 
         const routeCodes = stop.routes.map(r => r.routeCode).join(', ');
         dom.detailStopMeta.textContent = `Tuyến đi qua: ${routeCodes} • Tọa độ: ${stop.latitude.toFixed(4)}, ${stop.longitude.toFixed(4)}`;
