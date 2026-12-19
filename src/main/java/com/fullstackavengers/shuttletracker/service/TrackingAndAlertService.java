@@ -43,6 +43,7 @@ public class TrackingAndAlertService {
 
     public static final String TOPIC_SHUTTLES = "/topic/shuttles";
     public static final String TOPIC_ALERTS = "/topic/alerts";
+    private static final int MAX_ALERT_TITLE_LENGTH = 160;
 
     public record DriverOptionsDto(
             List<RouteSummaryDto> routes,
@@ -190,8 +191,17 @@ public class TrackingAndAlertService {
         if (request == null || request.incidentType() == null || request.title() == null || request.title().isBlank()) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Loại sự cố và tiêu đề không được để trống");
         }
+        if (request.title().trim().length() > MAX_ALERT_TITLE_LENGTH) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Tiêu đề sự cố không được vượt quá " + MAX_ALERT_TITLE_LENGTH + " ký tự");
+        }
+        if (request.incidentType() == IncidentType.CAMPUS_NOTICE) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Chỉ quản trị viên mới được phép phát thông báo toàn trường (CAMPUS_NOTICE)");
+        }
 
         User driver = findUserOrThrow(username);
+        if (!driver.isActive() || driver.getRole() != Role.ROLE_DRIVER) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Tài khoản không có quyền tài xế hợp lệ");
+        }
         Route route = null;
         ShuttleBus bus = null;
 
@@ -238,6 +248,9 @@ public class TrackingAndAlertService {
     public IncidentAlertDto createAdminAlert(String adminUsername, CreateIncidentRequest request) {
         if (request == null || request.title() == null || request.title().isBlank()) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Tiêu đề thông báo không được để trống");
+        }
+        if (request.title().trim().length() > MAX_ALERT_TITLE_LENGTH) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Tiêu đề thông báo không được vượt quá " + MAX_ALERT_TITLE_LENGTH + " ký tự");
         }
 
         User admin = findUserOrThrow(adminUsername);

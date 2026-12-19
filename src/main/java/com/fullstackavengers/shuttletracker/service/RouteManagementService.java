@@ -48,7 +48,10 @@ import java.util.stream.Collectors;
 public class RouteManagementService {
 
     private static final String DEFAULT_ROUTE_COLOR = "#2563EB";
+    private static final String HEX_COLOR_PATTERN = "^#[0-9A-Fa-f]{6}$";
     private static final double DEFAULT_AVG_SPEED_KMH = 25.0;
+    private static final double MAX_BUS_SPEED_KMH = 120.0;
+    private static final int MIN_PASSWORD_LENGTH = 6;
 
     private final RouteRepository routeRepository;
     private final BusStopRepository busStopRepository;
@@ -374,6 +377,9 @@ public class RouteManagementService {
         if (request == null || isBlank(request.username()) || isBlank(request.password()) || isBlank(request.fullName())) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Tên đăng nhập, mật khẩu và họ tên không được để trống");
         }
+        if (request.password().length() < MIN_PASSWORD_LENGTH) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Mật khẩu phải có ít nhất " + MIN_PASSWORD_LENGTH + " ký tự");
+        }
 
         String username = request.username().trim();
         if (userRepository.existsByUsername(username)) {
@@ -414,6 +420,9 @@ public class RouteManagementService {
 
         driver.setFullName(request.fullName().trim());
         if (!isBlank(request.password())) {
+            if (request.password().length() < MIN_PASSWORD_LENGTH) {
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Mật khẩu phải có ít nhất " + MIN_PASSWORD_LENGTH + " ký tự");
+            }
             driver.setPasswordHash(passwordEncoder.encode(request.password()));
         }
         if (request.active() != null) {
@@ -473,13 +482,20 @@ public class RouteManagementService {
         if (request == null || isBlank(request.routeCode()) || isBlank(request.routeName())) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Mã tuyến và tên tuyến không được để trống");
         }
+        if (request.routeCode().trim().length() > 30 || request.routeName().trim().length() > 150) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Mã tuyến hoặc tên tuyến vượt quá độ dài cho phép");
+        }
+        if (!isBlank(request.colorHex()) && !request.colorHex().trim().matches(HEX_COLOR_PATTERN)) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Mã màu tuyến phải có định dạng hex hợp lệ (#RRGGBB)");
+        }
     }
 
     private void validateBusStopRequest(BusStopRequest request) {
         if (request == null || isBlank(request.stopName()) || request.latitude() == null || request.longitude() == null) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Tên trạm, vĩ độ và kinh độ không được để trống");
         }
-        if (request.latitude() < -90.0 || request.latitude() > 90.0
+        if (!Double.isFinite(request.latitude()) || !Double.isFinite(request.longitude())
+                || request.latitude() < -90.0 || request.latitude() > 90.0
                 || request.longitude() < -180.0 || request.longitude() > 180.0) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Tọa độ vĩ độ/kinh độ không hợp lệ");
         }
@@ -488,6 +504,18 @@ public class RouteManagementService {
     private void validateShuttleBusRequest(ShuttleBusRequest request) {
         if (request == null || isBlank(request.busCode()) || isBlank(request.plateNumber())) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Mã xe và biển số xe không được để trống");
+        }
+        if (request.currentLat() != null
+                && (!Double.isFinite(request.currentLat()) || request.currentLat() < -90.0 || request.currentLat() > 90.0)) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Vĩ độ xe buýt phải nằm trong khoảng [-90, 90]");
+        }
+        if (request.currentLng() != null
+                && (!Double.isFinite(request.currentLng()) || request.currentLng() < -180.0 || request.currentLng() > 180.0)) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Kinh độ xe buýt phải nằm trong khoảng [-180, 180]");
+        }
+        if (request.avgSpeedKmh() != null
+                && (!Double.isFinite(request.avgSpeedKmh()) || request.avgSpeedKmh() <= 0.0 || request.avgSpeedKmh() > MAX_BUS_SPEED_KMH)) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Tốc độ trung bình phải lớn hơn 0 và không vượt quá 120 km/h");
         }
     }
 

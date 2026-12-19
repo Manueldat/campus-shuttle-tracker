@@ -306,7 +306,7 @@
                     color: color,
                     weight: 5,
                     opacity: 0.8
-                }).bindTooltip(`${route.routeCode}: ${route.routeName}`, { sticky: true })
+                }).bindTooltip(`${escapeHtml(route.routeCode)}: ${escapeHtml(route.routeName)}`, { sticky: true })
                   .addTo(mapLayers.routeLayerGroup);
             }
 
@@ -328,7 +328,7 @@
                 fillOpacity: 1
             }).addTo(mapLayers.stopLayerGroup);
 
-            marker.bindTooltip(stop.stopName, { direction: 'top', offset: [0, -8] });
+            marker.bindTooltip(escapeHtml(stop.stopName), { direction: 'top', offset: [0, -8] });
             marker.on('click', () => selectStop(stop.stopId, false));
             mapLayers.stopMarkers.set(stop.stopId, marker);
         });
